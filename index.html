@@ -7,6 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
+<script src="config.js"></script>
 <title>Brava</title>
 <style>
 :root{--bg:#0B0B0B;--fg:#fff;--card:#1A1A1A;--mu:#A8A8A8;--line:#333;--y:#FFC800}
@@ -57,11 +58,13 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .hero2 img{width:72%;max-width:300px;height:auto}.hero2 .sub{color:var(--y);margin-top:10px;letter-spacing:.06em}
 .lead{font-size:20px;font-weight:900;line-height:1.35;margin:4px 0 12px}
 .fotos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
-.foto{height:110px;border-radius:16px;background:repeating-linear-gradient(135deg,var(--card) 0 12px,var(--line) 12px 24px);display:flex;align-items:center;justify-content:center;color:var(--mu);font-weight:700}
-.foto.ancha{grid-column:1/-1;height:170px}
+.foto{border:0;padding:0;overflow:hidden;cursor:pointer;height:150px;border-radius:16px;background:repeating-linear-gradient(135deg,var(--card) 0 12px,var(--line) 12px 24px);display:flex;align-items:center;justify-content:center;color:var(--mu);font-weight:700}
+.foto.ancha{grid-column:1/-1;height:210px}.foto img{width:100%;height:100%;object-fit:cover;display:block}
+.visor{position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}.visor img{max-width:100%;max-height:80vh;object-fit:contain;border-radius:12px}
 .ubic{background:var(--card);border-radius:24px;padding:18px 20px;margin:16px 0}
 .cierre{font-size:28px;font-weight:900;text-align:center;margin:24px 0 8px;color:var(--y)}
 .link{background:none;border:0;color:var(--y);font-weight:700;font-size:14px;padding:6px 0;text-align:left;cursor:pointer}
+.abono.rojo{background:#FF5A4F}.abono.rojo .tag{background:#000;color:#FF8A80}.abono.rojo .bar{background:rgba(0,0,0,.2)}
 .ubic .btn,.abono .btn{margin-top:12px}.ubic p{margin:8px 0 4px}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0}
 .cal button,.cal span{height:44px;border-radius:12px;border:0;font-family:inherit;font-weight:900;display:flex;align-items:center;justify-content:center}
@@ -131,8 +134,7 @@ function pantallaEntrar(registro) {
   app.append(boton(registro ? "Crear cuenta" : "Ingresar", registro ? registrar : entrar, "btn full"));
   app.append(boton(registro ? "Ya tengo cuenta" : "Soy nuevo, quiero registrarme", () => pantallaEntrar(!registro), "btn sec full"));
   if (!registro) {
-    app.append(boton("Olvidé mi contraseña", recuperar, "btn sec full"));
-    app.append(boton("No puedo entrar: pedir ayuda por WhatsApp", () => window.open(wa(WA_DUENO, "Hola, no puedo entrar a la app de Brava. Mi mail es " + (val("mail") || "(no lo recuerdo)") + "."), "_blank", "noopener"), "btn sec full"));
+    app.append(boton("Olvidé mi contraseña (pedir ayuda por WhatsApp)", () => window.open(wa(WA_DUENO, "Hola, no puedo entrar a la app de Brava. Mi mail es " + (val("mail") || "(no lo recuerdo)") + "."), "_blank", "noopener"), "btn sec full"));
   }
 }
 let recuperando = false;
@@ -180,9 +182,10 @@ async function entrar() {
 /* ---------- App ---------- */
 const ALIAS = "BRAVA.CLASE.GYM", TITULAR = "Iparraguirre Sebastian";
 const WA_DUENO = "5492215410499", IG_BRAVA = "bravagimnasio";
-const VAPID_PUBLIC = "BusktY ZązTo2xgvCFzTO5YoBfhL5UxAbR-Ge_FiXyRdWUVgiOLVI3IJR71QnJca62WktcJ7xEKv7HC9iatMmmTo";
+const VAPID_PUBLIC = String((window.BRAVA_CONFIG && window.BRAVA_CONFIG.vapid) || "PEGAR_CLAVE_PUBLICA_VAPID").replace(/\s+/g, "");
 const PACKS = [{ n: "Pack 1", clases: 8, precio: 55000 }, { n: "Pack 2", clases: 12, precio: 58000 }, { n: "Pack 3", clases: 24, precio: 67000 }];
 const plata = n => "$ " + Number(n).toLocaleString("es-AR");
+const FOTOS = [{"f": "fotos/01.jpg", "t": "fotos/t01.jpg", "alt": "Fachada de Brava"}, {"f": "fotos/02.jpg", "t": "fotos/t02.jpg", "alt": "Logo luminoso y sala de entrenamiento"}, {"f": "fotos/03.jpg", "t": "fotos/t03.jpg", "alt": "Pista azul y zona de bicicletas"}, {"f": "fotos/04.jpg", "t": "fotos/t04.jpg", "alt": "Bicicletas, espejos y logo luminoso"}, {"f": "fotos/05.jpg", "t": "fotos/t05.jpg", "alt": "Estante de kettlebells"}, {"f": "fotos/06.jpg", "t": "fotos/t06.jpg", "alt": "Remos y zona de entrenamiento"}, {"f": "fotos/07.jpg", "t": "fotos/t07.jpg", "alt": "Bicicletas con logo luminoso"}, {"f": "fotos/08.jpg", "t": "fotos/t08.jpg", "alt": "Zona de fuerza"}, {"f": "fotos/09.jpg", "t": "fotos/t09.jpg", "alt": "Barras y discos"}, {"f": "fotos/10.jpg", "t": "fotos/t10.jpg", "alt": "Zona de funcional"}, {"f": "fotos/11.jpg", "t": "fotos/t11.jpg", "alt": "Vestuarios"}, {"f": "fotos/12.jpg", "t": "fotos/t12.jpg", "alt": "Vestuarios"}];
 const DEF = {
   descripcion: "En Brava encontrás un espacio para entrenar, superarte y disfrutar del movimiento.\n\nOfrecemos clases grupales de entrenamiento funcional y Cross, a cargo de Seba y Lio, donde trabajamos fuerza, resistencia, coordinación y acondicionamiento físico, adaptando los ejercicios a los distintos niveles y objetivos.\n\nBuscamos que cada entrenamiento sea un desafío, en un ambiente donde el acompañamiento y las ganas de progresar son parte de cada clase.",
   personalizado: "Además, dentro de Brava también podés realizar entrenamientos personalizados. Para conocer más sobre esta propuesta y coordinar tu entrenamiento, comunicate directamente con @efa_entrenamiento.",
@@ -190,7 +193,7 @@ const DEF = {
   ubicacion: "Nos encontrás en calle 21 entre 65 y 66, La Plata."
 };
 const efectivo = t => k => (t[k] && !/^Escribí acá/.test(t[k])) ? t[k] : DEF[k];
-let vista = "turnos", dia = null, clases = [], anuncio = null, cumples = [], faltaTel = false;
+let vista = "turnos", dia = null, clases = [], anuncio = null, cumples = [], faltaTel = false, esDueno = false;
 
 async function inicio() {
   const { data: { session } } = await sb.auth.getSession();
@@ -198,6 +201,7 @@ async function inicio() {
   if (!session) return pantallaEntrar(false);
   const { data: perfil } = await sb.from("profiles").select("nombre, rol, telefono").eq("id", session.user.id).single();
   faltaTel = !(perfil && perfil.telefono);
+  esDueno = !!(perfil && perfil.rol === "dueno");
   await sb.rpc("generar_clases", { dias: 14 });
   const salir = boton("Salir", async () => { await sb.auth.signOut(); location.reload(); }, "btn sec");
   app.replaceChildren(cabecera("Hola, " + (perfil?.nombre || ""), salir), el("div"), el("nav"));
@@ -289,15 +293,19 @@ async function reservas() {
     card.append(el("div", "ey", "MI ABONO"), el("div", "big", "Sin abono"),
       el("div", "sub", "Cuando abones, el gimnasio te lo activa y lo ves acá."));
   } else {
-    const top = el("div", "top"); top.append(el("span", "ey", "MI ABONO"), el("span", "tag", a.estado.toUpperCase()));
-    card.append(top, el("div", "big", "Vence el " + fmt(a.hasta, { day: "numeric", month: "short" })),
-      el("div", "sub", a.pagadas == null ? a.usadas + " clases reservadas (abono libre)" : "Usaste " + a.usadas + " de " + a.pagadas + " clases"));
+    const venc = a.estado === "vencido", agot = a.estado === "agotado", pend = a.estado === "pendiente";
+    if (venc || agot) card.className = "abono rojo";
+    const top = el("div", "top");
+    top.append(el("span", "ey", "MI ABONO"), el("span", "tag", venc ? "VENCIDO" : agot ? "AGOTADO" : pend ? "PENDIENTE" : "ACTIVO"));
+    const largo = { day: "numeric", month: "long" };
+    card.append(top, el("div", "big", venc ? "Venció el " + fmt(a.hasta, largo) : agot ? "Usaste todas tus clases" : pend ? "Empieza el " + fmt(a.desde, largo) : "Vence el " + fmt(a.hasta, largo)),
+      el("div", "sub", (venc ? "Tu último abono: " : "") + (a.pagadas == null ? a.usadas + " clases reservadas (abono libre)" : "usaste " + a.usadas + " de " + a.pagadas + " clases").replace(/^u/, venc ? "u" : "U")));
     if (a.pagadas) {
       const bar = el("div", "bar"), fill = el("div", "fill");
       fill.style.width = Math.min(100, Math.round(100 * a.usadas / a.pagadas)) + "%";
       bar.append(fill); card.append(bar);
     }
-    card.append(el("p", "", "Cuentan las clases ya reservadas. Podés cancelar hasta 30 minutos antes de la clase y no se te descuenta. Después de eso, cuenta como clase tomada."));
+    card.append(el("p", "", venc || agot ? "Renová tu pack abajo para volver a reservar." : "Cuentan las clases ya reservadas. Podés cancelar hasta 30 minutos antes de la clase y no se te descuenta. Después de eso, cuenta como clase tomada."));
   }
   v.append(card);
   if (!a || a.estado !== "activo") {
@@ -339,13 +347,18 @@ async function cancelar(id) {
 /* Avisos al celular (notificaciones) */
 const swListo = () => "serviceWorker" in navigator ? Promise.race([navigator.serviceWorker.ready, new Promise(r => setTimeout(() => r(null), 2500))]) : Promise.resolve(null);
 const clavePush = x => { const p = "=".repeat((4 - x.length % 4) % 4), r = atob((x + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(r, c => c.charCodeAt(0)); };
-const configPush = () => !VAPID_PUBLIC.startsWith("PEGAR");
+const sinClave = () => VAPID_PUBLIC.startsWith("PEGAR");
+const claveBuena = () => /^[A-Za-z0-9_-]{80,90}$/.test(VAPID_PUBLIC);
+const configPush = () => !sinClave() && claveBuena();
+const textoClave = () => sinClave() ? "Los avisos todavía no están configurados." : "La clave de avisos está mal pegada en config.js: tiene que ser una sola línea de letras y números, sin espacios ni símbolos raros.";
+const diagAvisos = () => [location.protocol.replace(":", ""), "sw " + ("serviceWorker" in navigator), "push " + ("PushManager" in window),
+  "permiso " + ("Notification" in window ? Notification.permission : "no"), "instalada " + !!(window.matchMedia("(display-mode: standalone)").matches || navigator.standalone), "clave " + (sinClave() ? "falta" : claveBuena() ? "ok" : "mal pegada")].join(" · ");
 async function estadoAvisos() {
   const ios = /iphone|ipad/i.test(navigator.userAgent), standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
   if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window))
     return { puede: false, activo: false, texto: ios && !standalone ? "Para recibir avisos en iPhone: tocá Compartir, elegí Agregar a pantalla de inicio y abrí Brava desde ahí." : "Este navegador no permite avisos al celular." };
   if (Notification.permission === "denied") return { puede: false, activo: false, texto: "Bloqueaste los avisos. Activalos desde los ajustes del celular o del navegador." };
-  if (!configPush()) return { puede: false, activo: false, texto: "Los avisos todavía no están configurados." };
+  if (!configPush()) return { puede: false, activo: false, texto: textoClave() };
   const reg = await swListo(), sub = reg && await reg.pushManager.getSubscription();
   return sub && Notification.permission === "granted"
     ? { puede: true, activo: true, texto: "Avisos activados en este celular." }
@@ -353,7 +366,7 @@ async function estadoAvisos() {
 }
 async function activarAvisos() {
   if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return aviso("Este celular o navegador no permite avisos. En iPhone, primero agregá la app a la pantalla de inicio.");
-  if (!configPush()) return aviso("Los avisos todavía no están configurados.");
+  if (!configPush()) return aviso(textoClave());
   const perm = await Notification.requestPermission();
   if (perm !== "granted") return aviso("No diste permiso para recibir avisos.");
   const reg = await swListo(); if (!reg) return aviso("No se pudieron iniciar los avisos. Abrí la app desde su dirección publicada.");
@@ -388,6 +401,13 @@ async function pushUltimoAnuncio() {
 const soloDigitos = t => String(t || "").replace(/\D/g, "");
 const waNum = t => { let d = soloDigitos(t); if (d.startsWith("549")) return d; if (d.startsWith("54")) return "549" + d.slice(2); d = d.replace(/^0+/, ""); return d.length === 10 ? "549" + d : d; };
 
+/* Fotos */
+function abrirFoto(f) {
+  const o = el("div", "visor"), im = el("img"), x = boton("Cerrar", () => o.remove(), "btn");
+  im.src = f.f; im.alt = f.alt; o.onclick = e => { if (e.target !== x) o.remove(); };
+  o.append(im, x); document.body.append(o);
+}
+
 /* Gimnasio */
 const waok = n => String(n || "").replace(/\D/g, "").length >= 8;
 const wa = (n, t) => "https://wa.me/" + waNum(n) + "?text=" + encodeURIComponent(t);
@@ -406,7 +426,11 @@ async function gimnasio() {
   v.append(el("p", "lead", ps[0]));
   ps.slice(1).forEach(p => v.append(el("p", "desc", p)));
   const fotos = el("div", "fotos");
-  for (let i = 0; i < 6; i++) fotos.append(el("div", "foto" + (i === 0 ? " ancha" : ""), "Foto"));
+  FOTOS.forEach((f, i) => {
+    const b = el("button", "foto" + (i === 0 ? " ancha" : "")), im = el("img");
+    im.src = f.t; im.alt = f.alt; im.loading = "lazy"; b.append(im);
+    b.setAttribute("aria-label", "Ver foto: " + f.alt); b.onclick = () => abrirFoto(f); fotos.append(b);
+  });
   v.append(fotos);
   const per = el("div", "abono");
   per.append(el("div", "big2", "Entrenamientos personalizados"), el("p", "", g("personalizado")));
@@ -460,8 +484,23 @@ async function perfil() {
   v.append(el("h2", "", "Avisos al celular"));
   const est = await estadoAvisos();
   v.append(el("p", "mu", est.texto));
+  if (esDueno || location.search.includes("diag")) v.append(el("p", "mu sm", "Diagnóstico: " + diagAvisos()));
   if (est.puede && !est.activo) v.append(boton("Activar avisos", async () => { await activarAvisos(); perfil(); }, "btn full"));
   if (est.activo) v.append(boton("Desactivar avisos", async () => { await desactivarAvisos(); perfil(); }, "btn sec full"));
+  const hoyS = hoyMas(0);
+  if (hoyS.slice(5, 7) === "12" && +hoyS.slice(0, 4) >= 2027) {
+    const ra = await rpc("mi_resumen_anual", { p_anio: +hoyS.slice(0, 4) }), z = ra && ra[0];
+    if (z && z.total > 0) {
+      const MES = ["", "enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+      const DS = ["", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"];
+      const w = el("div", "abono");
+      w.append(el("div", "ey", "TU AÑO EN BRAVA"), el("div", "big", z.total + " clases"),
+        el("div", "sub", "Tu mes más activo: " + MES[z.mes_top]), el("div", "sub", "Tu día favorito: " + DS[z.dia_top]),
+        el("div", "sub", "Tu horario favorito: " + hh(z.hora_top)), el("div", "sub", z.semanas_activas + " semanas entrenando"),
+        el("div", "sub", "Tu mejor racha: " + z.racha_max + (z.racha_max === 1 ? " semana" : " semanas") + " seguidas"));
+      v.append(w);
+    }
+  }
   v.append(el("h2", "", "Tu cumpleaños"));
   const cu = el("input"); cu.id = "cu"; cu.type = "date"; cu.value = (pr.data && pr.data.cumple) || ""; cu.setAttribute("aria-label", "Fecha de cumpleaños");
   v.append(cu, boton("Guardar cumpleaños", async () => {
@@ -500,7 +539,7 @@ async function hecho(r, ok) { if (r === null) return; await panel(); aviso(r ===
 async function panel() {
   const tk = ++_tk, v = $("#vista"), box = el("div");
   v.replaceChildren(el("p", "mu", "Cargando…"));
-  const pag = { home: pHome, pagos: pPagos, caja: pCaja, horarios: pHorarios, contenido: pContenido, mensaje: pMensaje, dia: pDiaVista }[pv];
+  const pag = { home: pHome, pagos: pPagos, caja: pCaja, horarios: pHorarios, contenido: pContenido, prefs: pPrefs, mensaje: pMensaje, dia: pDiaVista }[pv];
   await pag(box);
   if (tk === _tk) v.replaceChildren(box);
 }
@@ -512,7 +551,7 @@ async function pHome(v) {
   v.append(el("h2", "", "Panel del dueño"));
   const g = el("div", "grid2");
   [["Pagos y abonos" + (n ? " (" + n + (n === 1 ? " aviso)" : " avisos)") : ""), "pagos"], ["Caja del mes", "caja"],
-   ["Horarios de la semana", "horarios"], ["Contenido del gimnasio", "contenido"], ["Mensaje a todos", "mensaje"]].forEach(([t, k]) => {
+   ["Horarios de la semana", "horarios"], ["Contenido del gimnasio", "contenido"], ["Preferencias de la gente", "prefs"], ["Mensaje a todos", "mensaje"]].forEach(([t, k]) => {
     const b = boton(t, () => ira(k), n && k === "pagos" ? "btn" : "btn sec");
     b.style.cssText = "height:auto;min-height:56px;padding:8px 12px;line-height:1.2"; g.append(b);
   });
@@ -520,6 +559,7 @@ async function pHome(v) {
   await bloqueDia(v, hoyMas(0));
   v.append(el("h2", "", "Calendario"));
   await calendario(v);
+  v.append(el("p", "mu sm", "Versión 28/12 (c)"));
 }
 
 /* Clases de un día (hoy o el día que elija el dueño) */
@@ -629,6 +669,7 @@ function tarjetaSocio(s) {
   const it = el("div", "item col");
   it.append(el("div", "", s.nombre || "Sin nombre"), el("div", "mu sm", (s.aviso ? "AVISÓ QUE TRANSFIRIÓ · " : "") + "Abono: " + s.estado +
     (s.hasta ? " · hasta " + fmt(s.hasta, { day: "numeric", month: "short" }) : "") + (s.pagadas ? " · " + s.usadas + " de " + s.pagadas + " clases" : "")));
+  if (s.estado === "vencido" || s.estado === "agotado") it.children[1].style.color = "#FF6B5E";
   const form = el("div", "acc"); form.style.display = "none";
   const sel = el("select"); sel.setAttribute("aria-label", "Pack");
   PACKS.map(p => [String(p.clases), p.n + " · " + p.clases + " clases"]).concat([["", "Libre"]]).forEach(([k, t]) => { const o = el("option", "", t); o.value = k; sel.append(o); });
@@ -636,8 +677,14 @@ function tarjetaSocio(s) {
   sel.onchange = () => { const p = PACKS.find(x => String(x.clases) === sel.value); mo.value = p ? p.precio : ""; }; sel.onchange();
   const me = el("select"); me.setAttribute("aria-label", "Medio de pago");
   [["transferencia", "Transferencia"], ["efectivo", "Efectivo"], ["otro", "Otro"]].forEach(([k, t]) => { const o = el("option", "", t); o.value = k; me.append(o); });
-  form.append(sel, mo, me, boton("Activar abono", async () =>
-    hecho(await rpc("registrar_pago", { p_user: s.user_id, p_clases: sel.value ? +sel.value : null, p_dias: 30, p_precio: +mo.value || 0, p_metodo: me.value }), "Abono activado para " + s.nombre + ".")));
+  const inp = (tipo, ph, w) => { const e = el("input"); e.type = tipo; e.setAttribute("aria-label", ph); e.style.cssText = "height:48px;margin:0;width:" + w; return e; };
+  const de = inp("date", "Empezó el", "100%"), ha = inp("date", "Vence el", "100%"), us = inp("number", "Clases ya usadas", "100%");
+  const hoyD = new Date(), venc = new Date(hoyD.getFullYear(), hoyD.getMonth() + 1, hoyD.getDate() - 1);
+  de.value = fechaStr(hoyD); ha.value = fechaStr(venc); us.value = "0"; us.min = "0";
+  const nota = el("p", "mu sm", "Si viene de Turnos Web: poné cuándo empezó, cuándo vence y cuántas clases ya usó. Si ya lo había pagado, poné monto 0."); nota.style.flexBasis = "100%";
+  const lab = t => { const e = el("div", "mu sm", t); e.style.flexBasis = "100%"; return e; };
+  form.append(nota, sel, mo, me, lab("Empezó el"), de, lab("Vence el"), ha, lab("Clases ya usadas"), us, boton("Activar abono", async () =>
+    hecho(await rpc("registrar_pago_manual", { p_user: s.user_id, p_clases: sel.value ? +sel.value : null, p_desde: de.value, p_hasta: ha.value, p_precio: +mo.value || 0, p_metodo: me.value, p_usadas: +us.value || 0 }), "Abono activado para " + s.nombre + ".")));
   const bc = boton("Cambiar contraseña", async () => {
     const c = prompt("Contraseña temporal para " + s.nombre + " (mínimo 6 caracteres). Después pasásela por WhatsApp:", "");
     if (!c) return;
@@ -742,6 +789,45 @@ async function pContenido(v) {
   }, "btn full"));
 }
 
+/* Preferencias de la gente (clase ideal y música) */
+const STOP = new Set("de la el los las un una unos unas y o que en a al del con sin por para me mi mis te tu tus se lo le les su sus es son ser como mas pero muy ya no si hay hacer quiero gustaria clase clases poco algo todo toda todos cada esto esa ese eso mucho mucha muchas muchos tambien porque cuando donde".split(" "));
+const palabras = t => new Set(String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-zñ]+/).filter(w => w.length > 2 && !STOP.has(w)));
+function topPalabras(textos, n) {
+  const c = {}; textos.forEach(t => palabras(t).forEach(w => { c[w] = (c[w] || 0) + 1; }));
+  return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, n);
+}
+function barras(v, titulo, datos) {
+  v.append(el("h2", "", titulo));
+  if (!datos.length) return v.append(el("p", "mu sm", "Todavía no hay respuestas."));
+  datos.forEach(([w, n]) => {
+    const it = el("div", "item col"), bar = el("div", "bar"), fill = el("div", "fill");
+    fill.style.width = Math.round(100 * n / datos[0][1]) + "%"; bar.append(fill);
+    it.append(el("div", "", w + " · " + n + (n === 1 ? " persona" : " personas")), bar); v.append(it);
+  });
+}
+async function pPrefs(v) {
+  v.append(volver(), el("h2", "", "Preferencias de la gente"));
+  const [rp1, rp2] = await Promise.all([sb.from("preferencias").select("*"), sb.from("profiles").select("id, nombre")]);
+  if (rp1.error) return aviso(rp1.error.message);
+  const nom = Object.fromEntries((rp2.data || []).map(x => [x.id, x.nombre]));
+  const filas = (rp1.data || []).filter(x => (x.me_gusta || x.evitar || x.musica).length);
+  v.append(el("p", "mu", filas.length + (filas.length === 1 ? " persona respondió." : " personas respondieron.")));
+  barras(v, "Lo que más piden", topPalabras(filas.map(x => x.me_gusta), 10));
+  barras(v, "Lo que prefieren evitar", topPalabras(filas.map(x => x.evitar), 10));
+  v.append(el("h2", "", "Respuestas"));
+  const q = el("input"), res = el("div");
+  q.placeholder = "Buscar por nombre o palabra"; q.setAttribute("aria-label", "Buscar");
+  const pintar = () => {
+    res.replaceChildren(); const t = q.value.trim().toLowerCase();
+    filas.filter(x => !t || ((nom[x.user_id] || "") + " " + x.me_gusta + " " + x.evitar + " " + x.musica).toLowerCase().includes(t)).forEach(x => {
+      const it = el("div", "item col"); it.append(el("div", "", nom[x.user_id] || "Sin nombre"));
+      [["Le gustaría", x.me_gusta], ["Prefiere evitar", x.evitar], ["Música", x.musica]].forEach(([k, val2]) => { if (val2) it.append(el("div", "mu sm", k + ": " + val2)); });
+      res.append(it);
+    });
+  };
+  q.oninput = pintar; pintar(); v.append(q, res);
+}
+
 /* Mensaje a todos */
 async function pMensaje(v) {
   v.append(volver(), el("h2", "", "Mensaje a todos"), el("p", "mu sm", "Se ve arriba en Turnos durante 48 horas."));
@@ -771,8 +857,8 @@ async function pMensaje(v) {
   q.oninput = pintar; pintar(); v.append(q, res);
 }
 
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 inicio();
+try { if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {}
 </script>
 </body>
 </html>
